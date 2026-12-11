@@ -4,6 +4,44 @@ All notable changes to GoldFinder. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.3] - 2026-11-24
+
+### Fixed
+
+- **TradeSkill Craft Margin Overlay Collision (`BuyHelper.lua`):**
+  - Fixed the `GoldFinder Margin:` line overlapping Blizzard's `Create All` button and the bottom of the recipe list on the Professions / TradeSkill window (e.g. Tailoring). The badge was anchored inside the window's bottom-left corner with no background.
+  - `GoldFinderTradeSkillBadgeFrame` is now a 26px dark/gold footer strip docked directly below the Professions / TradeSkill window, spanning its width, with single-line text, promoted strata, and host scale sync. Added docking anchor assertions in `tests/taint_safety_spec.lua`.
+
+## [2.0.2] - 2026-11-24
+
+### Fixed
+
+- **Blank GoldFinder Auction House Tab & Companion Overlay Strata (`Core.lua`, `Tab.lua`, `Mail.lua`, `BuyHelper.lua`):**
+  - Fixed a regression introduced in `2.0.1` where `UIParent`-parented companion overlays (`GoldFinderAuctionTabPanel`, `GoldFinderMailCollectBtn`, and `GoldFinderTradeSkillBadgeFrame`) copied their host `UIPanel`'s `"MEDIUM"` strata instead of promoting above it, allowing Blizzard's `toplevel` `AuctionHouseFrame` background to render over the GoldFinder tab when clicked.
+  - Added `ns.GetOverlayStrata(hostFrame)` (`MEDIUM -> HIGH`, `HIGH -> DIALOG`, etc.), synced scale and `baseLevel + 10` inside `Tab.lua`'s `OnShow` handler (replacing `hooksecurefunc(panel, "Show", ...)`), synced `Mail.lua` button strata before `Show()`, and added strata regression assertions in `tests/taint_safety_spec.lua`.
+
+## [2.0.1] - 2026-11-16
+
+### Fixed
+
+- **UI Taint & Protected Action Hardening:**
+  - Parented floating TradeSkill profit badge (`GoldFinderTradeSkillBadgeFrame`), Mailbox `[ Collect Deals ]` button (`GoldFinderMailCollectBtn`), and AH tab panel (`GoldFinderAuctionTabPanel`) to `UIParent` instead of attaching child regions/frames directly to Blizzard's protected `ProfessionsFrame`, `TradeSkillFrame`, `InboxFrame`, or `AuctionHouseFrame` hierarchies.
+  - Updated `Tab.lua` `OpenInBuy` to hide GoldFinder's panel and follow `SelectBrowseResult` with `SendSearchQuery` / `RefreshCommoditySearchResults` rather than clicking `AuctionHouseFrame.Tabs[1]` under addon taint; fixed Lua multi-return truncation in `ns.GetCartTotals()` assignment.
+  - Replaced `HideUIPanel(SettingsPanel)` / `settingsPanel:Hide()` in `Config.lua` with a chat instruction to prevent mutating Blizzard's protected `UIPanel` stack.
+  - Switched `Broker.lua` tab selection to `LibStub("LibAHTab-1-0", true)` via `pcall(libAH.SetSelected, ...)`.
+  - Guarded `FCF_OpenNewWindow` calls in `Core.lua` with `InCombatLockdown()` checks (`C_RestrictedActions.InCombatLockdown` / `_G.InCombatLockdown`).
+  - Added `issecretvalue` and `tip:IsForbidden()` guards plus mutually exclusive `TooltipDataProcessor` vs legacy `OnTooltipSetItem` registration in `Tooltip.lua`.
+  - Added regression coverage in `tests/taint_safety_spec.lua`.
+- **Smart Buy Parity Advisor Search & Multi-Output Math (`BuyHelper.lua`):**
+  - Dispatched `C_AuctionHouse.SendSearchQuery` (or `RefreshCommoditySearchResults`) immediately after `SelectBrowseResult` when clicking `[ Search <Alternative> ]` so right-hand Auction House listings load right away instead of hanging on `"Searching..."`.
+  - Fixed multi-output conversion calculations (e.g., `Heart of Fire -> 3x Elemental Fire`) to multiply output value by recipe quantity and show green `[Craft Profit]` guidance instead of false `[Do Not Craft] Save 0c` warnings.
+- **30-Day Price Chart Modal & Slash Command UX (`Core.lua`, `Tab.lua`, `Sparkline.lua`, `Info.lua`):**
+  - Added `ns.ResolveItemID` so `/gf chart <itemName|itemLink|itemID>` and `/gf alts` resolve plain-text item names across tracked items and crafting conversions (e.g., `/gf chart Elemental Fire`).
+  - Forwarded `Ctrl+Click` from watchlist star child buttons and captured modifier state on `OnMouseDown`/`OnMouseUp` across deal rows, added `Ctrl-Click` hints to conversion tooltips, raised `GoldFinderPriceChartModal` to `FULLSCREEN_DIALOG` strata with `Raise()`, and added fallback to all sightings when fewer than 2 fall within 30 days.
+  - Mirrored slash command output to `SELECTED_CHAT_FRAME` when dedicated chat-tab routing is enabled, added `/gf bark test` simulation, and surfaced `BarkScanner` state in diagnostic reports.
+- **Embedded Options Layout Parity (`Config.lua`):**
+  - Expanded Blizzard embedded Settings `scrollChild` height and adjusted bottom button offsets to prevent button collisions in Game Options > AddOns > GoldFinder.
+
 ## [2.0.0] - 2026-11-13
 
 ### Added

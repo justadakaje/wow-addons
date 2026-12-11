@@ -32,7 +32,11 @@ function ns.GetOrCreateChatWindow(name)
         return frame, idx
     end
 
-    if type(FCF_OpenNewWindow) == "function" then
+    local ra = _G.C_RestrictedActions
+    local inCombatFn = _G.InCombatLockdown
+    local inCombat = (ra and ra.InCombatLockdown and ra.InCombatLockdown())
+        or (inCombatFn and inCombatFn())
+    if not inCombat and type(FCF_OpenNewWindow) == "function" then
         local newFrame = FCF_OpenNewWindow(name)
         if newFrame then
             return newFrame
@@ -94,6 +98,26 @@ function ns.Print(msg, ...) emit("|cffffffff", msg, ...) end
 function ns.Good(msg, ...)  emit("|cff40ff40", msg, ...) end
 function ns.Warn(msg, ...)  emit("|cffff9900", msg, ...) end
 function ns.Bad(msg, ...)   emit("|cffff4040", msg, ...) end
+
+local OVERLAY_NEXT_STRATA = {
+    WORLD             = "HIGH",
+    BACKGROUND        = "HIGH",
+    LOW               = "HIGH",
+    MEDIUM            = "HIGH",
+    HIGH              = "DIALOG",
+    DIALOG            = "FULLSCREEN_DIALOG",
+    FULLSCREEN        = "FULLSCREEN_DIALOG",
+    FULLSCREEN_DIALOG = "FULLSCREEN_DIALOG",
+    TOOLTIP           = "TOOLTIP",
+}
+
+function ns.GetOverlayStrata(hostFrame)
+    local hostStrata = hostFrame and hostFrame.GetFrameStrata and hostFrame:GetFrameStrata()
+    if type(hostStrata) == "string" and OVERLAY_NEXT_STRATA[hostStrata] then
+        return OVERLAY_NEXT_STRATA[hostStrata]
+    end
+    return "HIGH"
+end
 
 ns.debugTrace = false
 function ns.Trace(msg, ...)
@@ -2736,8 +2760,8 @@ SlashCmdList["GOLDFINDER"] = function(msg)
         ns.Print("  /gf shopping          - view active shopping list fulfillment progress")
         ns.Print("  /gf bark [on|off|list|test] - toggle Trade Chat Bark Scanner or simulate deal")
         ns.Print("  /gf cross             - list Neutral vs. Faction AH arbitrage opportunities")
-        ns.Print("  /gf chart <link|id>   - open 30-day interactive price history chart")
-        ns.Print("  /gf alts [link|id]    - view multi-alt reagent inventory & mail expirations")
+        ns.Print("  /gf chart <name|link|id> - open 30-day interactive price history chart")
+        ns.Print("  /gf alts [name|link|id]  - view multi-alt reagent inventory & mail expirations")
         ns.Print("  /gf tour             - start interactive feature onboarding walkthrough")
         ns.Print("  /gf info             - open About & System Diagnostics dashboard")
         ns.Print("  /gf bench            - run memory & calculation latency benchmark")
