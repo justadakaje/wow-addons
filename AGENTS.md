@@ -44,11 +44,12 @@ cd mcp && npm ci && npm run build && node smoke.mjs
 - 2026-11-13: GoldFinder v2.0.0 feature suite (issues #60 to #63).
 - 2026-11-15: WoW: Forever Addon Copilot DevKit packager; KenHenRoster multi-client roster exporter; MeridianScout exporter; local handoff files and raw art untracked.
 - 2026-11-24: GoldFinder v2.0.2 (overlay strata above host panels) and v2.0.3 (TradeSkill margin badge docked below the Professions window).
+- 2026-12-20: Upgraded mcp/ to zod v4 (4.6.7) and wired mcp/ build + smoke.mjs into .github/workflows/validate.yml (with Node 22, checkout v7.0.1 / setup-node v7.2.0, and Ubuntu apt source hardening).
 
-### In flight (as of 2026-11-26)
+### In flight (as of 2026-12-20)
 
 - GoldFinder is at `2.0.3`. Backlog and bugs are tracked in GitHub Issues (`docs/goldfinder-backlog.md`).
-- Four open Dependabot PRs on `mcp/` dependencies: #64 (qs), #65 (`@modelcontextprotocol/sdk`), #66 (hono), #67 (`@hono/node-server`).
+- All `mcp/` Dependabot security PRs (#64–#67, #72–#76) are merged (`0` `npm audit` vulnerabilities).
 
 ## Working across Claude Code and Antigravity
 

@@ -10,11 +10,11 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "22"
 
       # These steps deliberately call the same scripts a developer runs
       # locally, rather than reimplementing the checks in bash.
@@ -38,12 +38,20 @@ jobs:
 
       - name: Setup Lua 5.1 & Testing Toolchain
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list
           sudo apt-get update
           sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks lua-check
           sudo luarocks --lua-version=5.1 install busted
 
       - name: Run Addon QA Suite (Luacheck & Busted)
         run: bash scripts/run-tests.sh
+
+      - name: Build & smoke-test wow-api MCP server
+        working-directory: mcp
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          node smoke.mjs
 
       - name: Run per-addon test suites (if present)
         shell: bash
